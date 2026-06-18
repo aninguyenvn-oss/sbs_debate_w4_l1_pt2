@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bird Nest Battle 🐦</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --sky: #87CEEB;
+    --forest-dark: #2D5016;
+    --forest-mid: #3A7D1E;
+    --forest-light: #5A9E34;
+    --bark: #6B3E1E;
+    --bark-light: #8B5A2B;
+    --gold: #F5C518;
+    --gold-dark: #D4A017;
+    --cream: #FFF8E7;
+    --egg-blue: #B8D4E8;
+    --egg-speckle: #8FB5CC;
+    --red-team: #E74C3C;
+    --blue-team: #3498DB;
+    --green-team: #27AE60;
+    --yellow-team: #F39C12;
+    --purple-team: #9B59B6;
+    --pink-team: #E91E8C;
+    --shadow: rgba(0,0,0,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(180deg, #1a6b3a 0%, #2D5016 100%);
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ===== SETUP SCREEN ===== */
+  #setup-screen {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #1a4a0a, #2D5016, #1a3a0a);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+  }
+
+  .setup-box {
+    background: rgba(255,255,255,0.97);
+    border-radius: 28px;
+    padding: 36px 44px;
+    max-width: 700px; width: 95%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    max-height: 90vh; overflow-y: auto;
+  }
+
+  .setup-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.4rem;
+    color: var(--forest-dark);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .setup-subtitle {
+    text-align: center;
+    color: #666;
+    font-size: 1rem;
+    margin-bottom: 28px;
+  }
+
+  .setup-section {
+    margin-bottom: 24px;
+  }
+
+  .setup-label {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--forest-dark);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .team-count-row {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+
+  .count-btn {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    border: 3px solid #ddd;
+    background: #f5f5f5;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #555;
+  }
+
+  .count-btn.active {
+    border-color: var(--forest-mid);
+    background: var(--forest-mid);
+    color: white;
+    transform: scale(1.08);
+  }
+
+  .team-names-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .team-input-wrap {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .team-dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .team-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .team-input:focus { border-color: var(--forest-mid); }
+
+  .timer-row {
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .timer-input {
+    width: 90px;
+    padding: 10px 14px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
+
+  .timer-input:focus { border-color: var(--forest-mid); }
+
+  .start-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--forest-mid), var(--forest-dark));
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 6px 20px rgba(58,125,30,0.4);
+    margin-top: 10px;
+  }
+
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(58,125,30,0.5); }
+
+  /* ===== MAIN GAME ===== */
+  #game-screen {
+    display: none;
+    width: 100vw; height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Sky & background */
+  .game-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #4a9e6b 0%, #2D5016 60%, #1a3a0a 100%);
+  }
+
+  /* Decorative trees */
+  .tree {
+    position: absolute;
+    bottom: 0;
+    pointer-events: none;
+  }
+
+  /* Timer bar */
+  .timer-bar {
+    position: absolute;
+    top: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.5);
+    border-radius: 50px;
+    padding: 8px 24px;
+    display: flex; align-items: center; gap: 12px;
+    z-index: 10;
+  }
+
+  .timer-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: var(--gold);
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .timer-display.warning { color: #ff6b6b; animation: pulse 0.5s infinite alternate; }
+
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+
+  .end-btn {
+    padding: 8px 18px;
+    background: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .end-btn:hover { background: #c0392b; }
+
+  /* Game title */
+  .game-title {
+    position: absolute;
+    top: 14px; left: 20px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    color: var(--gold);
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+    z-index: 10;
+  }
+
+  /* ===== NESTS ===== */
+  .nest {
+    position: absolute;
+    display: flex; flex-direction: column; align-items: center;
+    z-index: 5;
+  }
+
+  .nest-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    color: white;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+
+  .nest-visual {
+    position: relative;
+    width: 240px;
+  }
+
+  .nest-base {
+    width: 220px; height: 88px;
+    background: radial-gradient(ellipse, #8B5A2B 60%, #5C3A1A 100%);
+    border-radius: 0 0 110px 110px;
+    margin: 0 auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nest-base::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 0 0 110px 110px;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent, transparent 3px,
+      rgba(255,255,255,0.07) 3px, rgba(255,255,255,0.07) 6px
+    );
+  }
+
+  .eggs-container {
+    display: flex; flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 10px;
+    min-height: 64px;
+    position: absolute;
+    top: -24px; left: 50%; transform: translateX(-50%);
+    width: 200px;
+  }
+
+  .egg {
+    width: 32px; height: 40px;
+    background: radial-gradient(ellipse at 35% 30%, #d8eefc, #B8D4E8 60%, #8FB5CC);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    transition: all 0.4s ease;
+    flex-shrink: 0;
+  }
+
+  .egg.stolen {
+    animation: eggPop 0.4s ease forwards;
+  }
+
+  @keyframes eggPop {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+
+  .bird-svg {
+    width: 100px;
+    margin-bottom: -12px;
+    filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.4));
+    animation: birdBob 2s ease-in-out infinite;
+  }
+
+  @keyframes birdBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .egg-count-badge {
+    position: absolute;
+    top: -14px; right: -14px;
+    background: var(--gold);
+    color: var(--forest-dark);
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    z-index: 2;
+  }
+
+  /* ===== HOST PANEL ===== */
+  .host-panel {
+    position: absolute;
+    bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.75);
+    border-radius: 20px;
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 14px;
+    z-index: 10;
+    backdrop-filter: blur(6px);
+  }
+
+  .battle-btn {
+    padding: 12px 22px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--forest-dark);
+    border: none;
+    border-radius: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(245,197,24,0.4);
+  }
+
+  .battle-btn:hover { transform: translateY(-2px); }
+  .battle-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .panel-hint {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+    max-width: 180px;
+    line-height: 1.3;
+  }
+
+  /* ===== MODAL OVERLAY ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-card {
+    background: var(--cream);
+    border-radius: 24px;
+    padding: 32px 36px;
+    max-width: 640px; width: 95%;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    max-height: 90vh; overflow-y: auto;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    color: var(--forest-dark);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  /* Battle modal */
+  .vs-row {
+    display: flex; align-items: center; justify-content: center; gap: 20px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+
+  .team-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 14px 22px;
+    border-radius: 16px;
+    min-width: 120px;
+  }
+
+  .team-badge .name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    color: white;
+  }
+
+  .team-badge .eggs {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.85);
+    font-weight: 700;
+  }
+
+  .vs-text {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    color: var(--forest-dark);
+  }
+
+  .winner-prompt {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #444;
+    margin-bottom: 14px;
+  }
+
+  .winner-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  .winner-btn {
+    flex: 1; min-width: 120px;
+    padding: 14px 10px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: white;
+    transition: all 0.2s;
+  }
+
+  .winner-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+  /* Question modal */
+  .question-team-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap; gap: 10px;
+  }
+
+  .q-role {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+
+  .q-role-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+  }
+
+  .q-role-team {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    padding: 6px 14px;
+    border-radius: 8px;
+    color: white;
+  }
+
+  .question-box {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    border-left: 5px solid var(--forest-mid);
+  }
+
+  .question-box .q-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--forest-mid);
+    margin-bottom: 6px;
+  }
+
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #222;
+    line-height: 1.5;
+  }
+
+  .answer-box {
+    background: #f0f8ff;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    border-left: 5px solid var(--blue-team);
+  }
+
+  .answer-box .q-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--blue-team);
+    margin-bottom: 6px;
+  }
+
+  .answer-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #222;
+    line-height: 1.6;
+  }
+
+  .blank {
+    display: inline-block;
+    background: #B8D4E8;
+    color: var(--forest-dark);
+    border-radius: 6px;
+    padding: 1px 10px;
+    min-width: 80px;
+    text-align: center;
+    font-style: italic;
+  }
+
+  .word-bank {
+    background: #fff9e6;
+    border: 2px dashed var(--gold-dark);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+  }
+
+  .word-bank-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 8px;
+  }
+
+  .word-chips {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+
+  .word-chip {
+    background: var(--gold);
+    color: var(--forest-dark);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .judge-btns { display: flex; gap: 14px; justify-content: center; }
+
+  .judge-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: white;
+  }
+
+  .judge-btn.pass { background: linear-gradient(135deg, #27AE60, #1e8449); }
+  .judge-btn.fail { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .judge-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+  /* Wheel modal */
+  .wheel-container {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 20px;
+    padding: 10px 0;
+  }
+
+  .wheel-wrap {
+    position: relative;
+    width: 220px; height: 220px;
+  }
+
+  #spin-canvas {
+    border-radius: 50%;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -16px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 28px solid #e74c3c;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+  }
+
+  .spin-btn {
+    padding: 14px 40px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--forest-dark);
+    border: none;
+    border-radius: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(245,197,24,0.5);
+  }
+
+  .spin-btn:hover { transform: translateY(-2px); }
+  .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .spin-result {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    color: var(--forest-dark);
+    text-align: center;
+    min-height: 40px;
+  }
+
+  /* End game modal */
+  .final-scores {
+    display: flex; flex-direction: column; gap: 10px;
+    margin: 18px 0;
+  }
+
+  .score-row {
+    display: flex; align-items: center; gap: 14px;
+    background: white;
+    border-radius: 12px;
+    padding: 12px 18px;
+  }
+
+  .score-row.winner {
+    border: 3px solid var(--gold);
+    background: #fff9e6;
+  }
+
+  .score-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .score-name {
+    flex: 1;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+  }
+
+  .score-eggs {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--forest-dark);
+  }
+
+  .trophy { font-size: 1.5rem; }
+
+  .play-again-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--forest-mid), var(--forest-dark));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 6px;
+  }
+
+  .play-again-btn:hover { transform: translateY(-2px); }
+
+  /* Floating leaves decoration */
+  .leaf {
+    position: absolute;
+    pointer-events: none;
+    font-size: 1.4rem;
+    animation: leafFloat linear infinite;
+    z-index: 1;
+  }
+
+  @keyframes leafFloat {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0.7; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Steal animation overlay */
+  .steal-flash {
+    position: fixed; inset: 0;
+    background: radial-gradient(circle, rgba(255,200,0,0.3), transparent 70%);
+    pointer-events: none;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .steal-flash.active { opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .team-names-grid { grid-template-columns: 1fr; }
+    .modal-card { padding: 22px 18px; }
+    .vs-text { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Setup Screen -->
+<div id="setup-screen">
+  <div class="setup-box">
+    <div class="setup-title">🐦 Bird Nest Battle</div>
+    <div class="setup-subtitle">Protect your nest — and steal from others!</div>
+
+    <div class="setup-section">
+      <span class="setup-label">Number of Teams</span>
+      <div class="team-count-row" id="count-btns">
+        <button class="count-btn" onclick="setTeamCount(2)">2</button>
+        <button class="count-btn" onclick="setTeamCount(3)">3</button>
+        <button class="count-btn active" onclick="setTeamCount(4)">4</button>
+        <button class="count-btn" onclick="setTeamCount(5)">5</button>
+        <button class="count-btn" onclick="setTeamCount(6)">6</button>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <span class="setup-label">Team Names (leave blank for defaults)</span>
+      <div class="team-names-grid" id="team-names-grid"></div>
+    </div>
+
+    <div class="setup-section">
+      <span class="setup-label">Game Timer (minutes)</span>
+      <div class="timer-row">
+        <input type="number" class="timer-input" id="timer-input" value="20" min="1" max="90">
+        <span style="color:#666; font-weight:600;">minutes countdown</span>
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="startGame()">🥚 Start Game!</button>
+  </div>
+</div>
+
+<!-- Game Screen -->
+<div id="game-screen">
+  <div class="game-bg"></div>
+
+  <div class="game-title">🐦 Bird Nest Battle</div>
+
+  <!-- Timer -->
+  <div class="timer-bar">
+    <span style="color:white; font-weight:700; font-size:0.9rem;">⏱</span>
+    <div class="timer-display" id="timer-display">20:00</div>
+    <button class="end-btn" onclick="endGame()">End Game</button>
+  </div>
+
+  <!-- Nests will be injected here -->
+  <div id="nests-container"></div>
+
+  <!-- Host Panel -->
+  <div class="host-panel">
+    <button class="battle-btn" id="battle-btn" onclick="pickBattle()">⚔️ Pick 2 Teams to Battle!</button>
+    <div class="panel-hint" id="panel-hint">Click to randomly pick two teams for Rock Paper Scissors</div>
+  </div>
+</div>
+
+<!-- Steal flash overlay -->
+<div class="steal-flash" id="steal-flash"></div>
+
+<!-- Battle Modal -->
+<div class="modal-overlay" id="battle-modal">
+  <div class="modal-card">
+    <div class="modal-title" id="battle-title">⚔️ Battle Time!</div>
+    <div class="vs-row" id="vs-row"></div>
+    <div class="winner-prompt">Who won Rock Paper Scissors?</div>
+    <div class="winner-btns" id="winner-btns"></div>
+  </div>
+</div>
+
+<!-- Question Modal -->
+<div class="modal-overlay" id="question-modal">
+  <div class="modal-card">
+    <div class="modal-title">❓ Question Time!</div>
+    <div class="question-team-row" id="q-team-row"></div>
+    <div class="question-box">
+      <div class="q-label">📣 Winning Team Reads:</div>
+      <div class="question-text" id="q-text"></div>
+    </div>
+    <div class="answer-box">
+      <div class="q-label">✏️ Losing Team Answers:</div>
+      <div class="answer-text" id="a-text"></div>
+    </div>
+    <div class="word-bank">
+      <div class="word-bank-label">💡 Word Bank:</div>
+      <div class="word-chips" id="word-chips"></div>
+    </div>
+    <div class="judge-btns">
+      <button class="judge-btn pass" onclick="judgeAnswer(true)">✅ Correct!</button>
+      <button class="judge-btn fail" onclick="judgeAnswer(false)">❌ Wrong / Pass</button>
+    </div>
+  </div>
+</div>
+
+<!-- Wheel Modal -->
+<div class="modal-overlay" id="wheel-modal">
+  <div class="modal-card">
+    <div class="modal-title" id="wheel-title">🎰 Spin to Steal!</div>
+    <div class="wheel-container">
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <canvas id="spin-canvas" width="220" height="220"></canvas>
+      </div>
+      <div class="spin-result" id="spin-result"></div>
+      <button class="spin-btn" id="spin-btn" onclick="spinWheel()">🎲 SPIN!</button>
+    </div>
+  </div>
+</div>
+
+<!-- End Game Modal -->
+<div class="modal-overlay" id="end-modal">
+  <div class="modal-card">
+    <div class="modal-title" id="end-title">🏆 Game Over!</div>
+    <div class="final-scores" id="final-scores"></div>
+    <button class="play-again-btn" onclick="playAgain()">🔄 Play Again</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const TEAM_COLORS = ['#E74C3C','#3498DB','#27AE60','#F39C12','#9B59B6','#E91E8C'];
+const TEAM_DEFAULT_NAMES = ['Team 1','Team 2','Team 3','Team 4','Team 5','Team 6'];
+const NEST_POSITIONS = [
+  { top:'12%', left:'calc(4% + 120px)' },
+  { top:'12%', right:'calc(4% + 120px)' },
+  { bottom:'14%', left:'calc(4% + 120px)' },
+  { bottom:'14%', right:'calc(4% + 120px)' },
+  { top:'50%', left:'calc(2% + 120px)', transform:'translateY(-50%)' },
+  { top:'50%', right:'calc(2% + 120px)', transform:'translateY(-50%)' },
+];
+
+const BIRD_SVGS = [
+  // Red bird
+  `<svg viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="30" cy="32" rx="18" ry="13" fill="#E74C3C"/>
+    <circle cx="30" cy="18" r="11" fill="#E74C3C"/>
+    <circle cx="34" cy="15" r="4" fill="white"/>
+    <circle cx="35" cy="14" r="2.5" fill="#222"/>
+    <circle cx="36" cy="13" r="1" fill="white"/>
+    <polygon points="40,17 48,15 40,21" fill="#F39C12"/>
+    <ellipse cx="18" cy="32" rx="10" ry="8" fill="#C0392B"/>
+    <ellipse cx="42" cy="32" rx="10" ry="8" fill="#C0392B"/>
+    <polygon points="22,44 30,50 38,44" fill="#F39C12"/>
+    <ellipse cx="30" cy="20" rx="5" ry="3" fill="#C0392B"/>
+  </svg>`,
+  // Blue bird
+  `<svg viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="30" cy="32" rx="18" ry="13" fill="#3498DB"/>
+    <circle cx="30" cy="18" r="11" fill="#3498DB"/>
+    <circle cx="34" cy="15" r="4" fill="white"/>
+    <circle cx="35" cy="14" r="2.5" fill="#222"/>
+    <circle cx="36" cy="13" r="1" fill="white"/>
+    <polygon points="40,17 48,15 40,21" fill="#F39C12"/>
+    <ellipse cx="18" cy="32" rx="10" ry="8" fill="#2980B9"/>
+    <ellipse cx="42" cy="32" rx="10" ry="8" fill="#2980B9"/>
+    <polygon points="22,44 30,50 38,44" fill="#F39C12"/>
+    <ellipse cx="30" cy="20" rx="5" ry="3" fill="#2980B9"/>
+  </svg>`,
+  // Green bird
+  `<svg viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="30" cy="32" rx="18" ry="13" fill="#27AE60"/>
+    <circle cx="30" cy="18" r="11" fill="#27AE60"/>
+    <circle cx="34" cy="15" r="4" fill="white"/>
+    <circle cx="35" cy="14" r="2.5" fill="#222"/>
+    <circle cx="36" cy="13" r="1" fill="white"/>
+    <polygon points="40,17 48,15 40,21" fill="#F39C12"/>
+    <ellipse cx="18" cy="32" rx="10" ry="8" fill="#1e8449"/>
+    <ellipse cx="42" cy="32" rx="10" ry="8" fill="#1e8449"/>
+    <polygon points="22,44 30,50 38,44" fill="#F39C12"/>
+    <ellipse cx="30" cy="20" rx="5" ry="3" fill="#1e8449"/>
+  </svg>`,
+  // Yellow bird
+  `<svg viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="30" cy="32" rx="18" ry="13" fill="#F39C12"/>
+    <circle cx="30" cy="18" r="11" fill="#F39C12"/>
+    <circle cx="34" cy="15" r="4" fill="white"/>
+    <circle cx="35" cy="14" r="2.5" fill="#222"/>
+    <circle cx="36" cy="13" r="1" fill="white"/>
+    <polygon points="40,17 48,15 40,21" fill="#E74C3C"/>
+    <ellipse cx="18" cy="32" rx="10" ry="8" fill="#d68910"/>
+    <ellipse cx="42" cy="32" rx="10" ry="8" fill="#d68910"/>
+    <polygon points="22,44 30,50 38,44" fill="#E74C3C"/>
+    <ellipse cx="30" cy="20" rx="5" ry="3" fill="#d68910"/>
+  </svg>`,
+  // Purple bird
+  `<svg viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="30" cy="32" rx="18" ry="13" fill="#9B59B6"/>
+    <circle cx="30" cy="18" r="11" fill="#9B59B6"/>
+    <circle cx="34" cy="15" r="4" fill="white"/>
+    <circle cx="35" cy="14" r="2.5" fill="#222"/>
+    <circle cx="36" cy="13" r="1" fill="white"/>
+    <polygon points="40,17 48,15 40,21" fill="#F39C12"/>
+    <ellipse cx="18" cy="32" rx="10" ry="8" fill="#7d3c98"/>
+    <ellipse cx="42" cy="32" rx="10" ry="8" fill="#7d3c98"/>
+    <polygon points="22,44 30,50 38,44" fill="#F39C12"/>
+    <ellipse cx="30" cy="20" rx="5" ry="3" fill="#7d3c98"/>
+  </svg>`,
+  // Pink bird
+  `<svg viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="30" cy="32" rx="18" ry="13" fill="#E91E8C"/>
+    <circle cx="30" cy="18" r="11" fill="#E91E8C"/>
+    <circle cx="34" cy="15" r="4" fill="white"/>
+    <circle cx="35" cy="14" r="2.5" fill="#222"/>
+    <circle cx="36" cy="13" r="1" fill="white"/>
+    <polygon points="40,17 48,15 40,21" fill="#F39C12"/>
+    <ellipse cx="18" cy="32" rx="10" ry="8" fill="#b5167a"/>
+    <ellipse cx="42" cy="32" rx="10" ry="8" fill="#b5167a"/>
+    <polygon points="22,44 30,50 38,44" fill="#F39C12"/>
+    <ellipse cx="30" cy="20" rx="5" ry="3" fill="#b5167a"/>
+  </svg>`,
+];
+
+const QUESTIONS = [
+  { q: "Does the pet bird have food every day?", a: "My claim is the pet bird has ________ every day.", answer: "food", bank: ["food","meals","water"] },
+  { q: "Is the pet bird safe from danger?", a: "My claim is the pet bird is safe from ________.", answer: "danger", bank: ["danger","rain","cold"] },
+  { q: "Does the pet bird love its keeper?", a: "My claim is the pet bird loves its ________.", answer: "keeper", bank: ["keeper","home","family"] },
+  { q: "Is the pet bird healthy at home?", a: "My claim is the pet bird is ________ at home.", answer: "healthy", bank: ["healthy","strong","happy"] },
+  { q: "Does the pet bird feel warm inside?", a: "My claim is the pet bird feels ________ inside.", answer: "warm", bank: ["warm","safe","loved"] },
+  { q: "Can the pet bird sing every day?", a: "My claim is the pet bird can ________ every day.", answer: "sing", bank: ["sing","play","eat"] },
+  { q: "Is the pet bird's home comfortable?", a: "My claim is the pet bird's home is ________.", answer: "comfortable", bank: ["comfortable","warm","safe"] },
+  { q: "Does the pet bird sleep well at night?", a: "My claim is the pet bird sleeps ________ at night.", answer: "well", bank: ["well","safely","quietly"] },
+  { q: "Is the pet bird afraid of storms?", a: "My claim is the pet bird is not afraid of ________.", answer: "storms", bank: ["storms","rain","danger"] },
+  { q: "Does the pet bird need a keeper?", a: "My claim is the pet bird needs a ________ to survive.", answer: "keeper", bank: ["keeper","person","helper"] },
+  { q: "Does the wild bird love the jungle?", a: "My claim is the wild bird loves the ________.", answer: "jungle", bank: ["jungle","forest","trees"] },
+  { q: "Can the wild bird fly far every day?", a: "My claim is the wild bird can fly ________ every day.", answer: "far", bank: ["far","high","free"] },
+  { q: "Is the jungle the wild bird's real home?", a: "My claim is the jungle is the wild bird's real ________.", answer: "home", bank: ["home","place","world"] },
+  { q: "Does the wild bird feel free in the jungle?", a: "My claim is the wild bird feels ________ in the jungle.", answer: "free", bank: ["free","happy","alive"] },
+  { q: "Can the wild bird find its own food?", a: "My claim is the wild bird can find its own ________.", answer: "food", bank: ["food","meals","fruit"] },
+  { q: "Is the wild bird strong in the jungle?", a: "My claim is the wild bird is ________ in the jungle.", answer: "strong", bank: ["strong","healthy","free"] },
+  { q: "Does the wild bird need the trees to live?", a: "My claim is the wild bird needs the ________ to live.", answer: "trees", bank: ["trees","jungle","forest"] },
+  { q: "Can the wild bird sing in the jungle?", a: "My claim is the wild bird can ________ in the jungle.", answer: "sing", bank: ["sing","fly","play"] },
+  { q: "Is the wild bird happy without a cage?", a: "My claim is the wild bird is happy without a ________.", answer: "cage", bank: ["cage","fence","wall"] },
+  { q: "Does the wild bird belong in nature?", a: "My claim is the wild bird belongs in ________.", answer: "nature", bank: ["nature","the wild","the jungle"] },
+  { q: "Can people see the zoo bird every day?", a: "My claim is people can see the zoo bird every ________.", answer: "day", bank: ["day","week","visit"] },
+  { q: "Is the zoo bird safe from danger?", a: "My claim is the zoo bird is safe from ________ in the zoo.", answer: "danger", bank: ["danger","hunters","storms"] },
+  { q: "Does the zoo bird help people love nature?", a: "My claim is the zoo bird helps people love ________.", answer: "nature", bank: ["nature","animals","birds"] },
+  { q: "Does the zoo bird have food every day?", a: "My claim is the zoo bird has ________ every day.", answer: "food", bank: ["food","water","care"] },
+  { q: "Can children learn from the zoo bird?", a: "My claim is children can ________ from the zoo bird.", answer: "learn", bank: ["learn","see","understand"] },
+  { q: "Is the zoo bird protected by workers?", a: "My claim is the zoo bird is ________ by workers.", answer: "protected", bank: ["protected","cared for","helped"] },
+  { q: "Does the zoo bird make people happy?", a: "My claim is the zoo bird makes people ________.", answer: "happy", bank: ["happy","excited","curious"] },
+  { q: "Is the zoo a safe place for birds?", a: "My claim is the zoo is a ________ place for birds.", answer: "safe", bank: ["safe","good","clean"] },
+  { q: "Can the zoo bird teach people to protect animals?", a: "My claim is the zoo bird teaches people to ________ animals.", answer: "protect", bank: ["protect","love","help"] },
+  { q: "Does the zoo bird have a good life?", a: "My claim is the zoo bird has a ________ life.", answer: "good", bank: ["good","safe","healthy"] },
+  { q: "Does the bird keeper love the bird?", a: "My claim is the bird keeper ________ the bird.", answer: "loves", bank: ["loves","protects","helps"] },
+  { q: "Does the bird keeper give the bird food?", a: "My claim is the bird keeper gives the bird ________ every day.", answer: "food", bank: ["food","water","care"] },
+  { q: "Is the bird keeper keeping the bird safe?", a: "My claim is the bird keeper keeps the bird ________.", answer: "safe", bank: ["safe","healthy","warm"] },
+  { q: "Does the bird keeper protect the bird from danger?", a: "My claim is the bird keeper protects the bird from ________.", answer: "danger", bank: ["danger","storms","animals"] },
+  { q: "Is the bird keeper a good friend to the bird?", a: "My claim is the bird keeper is a good ________ to the bird.", answer: "friend", bank: ["friend","helper","carer"] },
+  { q: "Does the bird keeper want the bird to be healthy?", a: "My claim is the bird keeper wants the bird to be ________.", answer: "healthy", bank: ["healthy","strong","happy"] },
+  { q: "Can the bird keeper teach the bird new things?", a: "My claim is the bird keeper can ________ the bird new things.", answer: "teach", bank: ["teach","show","tell"] },
+  { q: "Does the bird keeper make the bird feel loved?", a: "My claim is the bird keeper makes the bird feel ________.", answer: "loved", bank: ["loved","safe","happy"] },
+  { q: "Is the bird keeper's home a good place for the bird?", a: "My claim is the bird keeper's home is a ________ place for the bird.", answer: "good", bank: ["good","safe","warm"] },
+  { q: "Does the bird keeper worry about the bird?", a: "My claim is the bird keeper ________ about the bird.", answer: "worries", bank: ["worries","cares","thinks"] },
+];
+
+// ===== STATE =====
+let numTeams = 4;
+let teams = [];
+let timerSeconds = 0;
+let timerInterval = null;
+let usedQuestions = [];
+let currentBattle = { team1: null, team2: null, winner: null, loser: null };
+let wheelSpinning = false;
+let wheelAngle = 0;
+let wheelRAF = null;
+let spinResult = null;
+
+// ===== SETUP =====
+setTeamCount(4);
+
+function setTeamCount(n) {
+  numTeams = n;
+  document.querySelectorAll('.count-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i + 2 === n);
+  });
+  renderTeamInputs();
+}
+
+function renderTeamInputs() {
+  const grid = document.getElementById('team-names-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < numTeams; i++) {
+    grid.innerHTML += `
+      <div class="team-input-wrap">
+        <div class="team-dot" style="background:${TEAM_COLORS[i]}"></div>
+        <input class="team-input" id="team-name-${i}" placeholder="${TEAM_DEFAULT_NAMES[i]}" maxlength="20">
+      </div>`;
+  }
+}
+
+function startGame() {
+  teams = [];
+  for (let i = 0; i < numTeams; i++) {
+    const inp = document.getElementById(`team-name-${i}`);
+    const name = inp.value.trim() || TEAM_DEFAULT_NAMES[i];
+    teams.push({ name, color: TEAM_COLORS[i], eggs: 10, index: i });
+  }
+  timerSeconds = parseInt(document.getElementById('timer-input').value) * 60 || 1200;
+  usedQuestions = [];
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  renderNests();
+  startTimer();
+  shuffleQuestions();
+}
+
+// ===== TIMER =====
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerDisplay();
+    if (timerSeconds <= 0) { clearInterval(timerInterval); endGame(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  const el = document.getElementById('timer-display');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('warning', timerSeconds <= 60);
+}
+
+// ===== NESTS =====
+function renderNests() {
+  const container = document.getElementById('nests-container');
+  container.innerHTML = '';
+  teams.forEach((team, i) => {
+    const pos = NEST_POSITIONS[i];
+    const nestDiv = document.createElement('div');
+    nestDiv.className = 'nest';
+    nestDiv.id = `nest-${i}`;
+    Object.assign(nestDiv.style, { position:'absolute', ...pos });
+
+    nestDiv.innerHTML = `
+      <div class="nest-label" style="color:${team.color}; text-shadow:1px 1px 6px rgba(0,0,0,0.9)">${team.name}</div>
+      <div class="nest-visual">
+        <div class="bird-svg">${BIRD_SVGS[i]}</div>
+        <div class="nest-base">
+          <div class="eggs-container" id="eggs-${i}"></div>
+        </div>
+        <div class="egg-count-badge" id="badge-${i}">${team.eggs}</div>
+      </div>`;
+    container.appendChild(nestDiv);
+    renderEggs(i);
+  });
+}
+
+function renderEggs(teamIndex) {
+  const container = document.getElementById(`eggs-${teamIndex}`);
+  if (!container) return;
+  const count = teams[teamIndex].eggs;
+  const show = Math.min(count, 10);
+  container.innerHTML = '';
+  for (let i = 0; i < show; i++) {
+    const e = document.createElement('div');
+    e.className = 'egg';
+    e.id = `egg-${teamIndex}-${i}`;
+    container.appendChild(e);
+  }
+  const badge = document.getElementById(`badge-${teamIndex}`);
+  if (badge) badge.textContent = count;
+}
+
+// ===== QUESTION SHUFFLE =====
+let questionPool = [];
+function shuffleQuestions() {
+  questionPool = [...QUESTIONS].sort(() => Math.random() - 0.5);
+}
+
+function getNextQuestion() {
+  if (questionPool.length === 0) shuffleQuestions();
+  return questionPool.pop();
+}
+
+// ===== BATTLE =====
+function pickBattle() {
+  if (teams.length < 2) return;
+  const indices = teams.map((_, i) => i);
+  const picks = [];
+  while (picks.length < 2) {
+    const r = indices.splice(Math.floor(Math.random() * indices.length), 1)[0];
+    picks.push(r);
+  }
+  currentBattle.team1 = picks[0];
+  currentBattle.team2 = picks[1];
+
+  const t1 = teams[picks[0]];
+  const t2 = teams[picks[1]];
+
+  document.getElementById('battle-title').textContent = '⚔️ Battle Time!';
+  document.getElementById('vs-row').innerHTML = `
+    <div class="team-badge" style="background:${t1.color}">
+      <div class="name">${t1.name}</div>
+      <div class="eggs">🥚 ${t1.eggs} eggs</div>
+    </div>
+    <div class="vs-text">VS</div>
+    <div class="team-badge" style="background:${t2.color}">
+      <div class="name">${t2.name}</div>
+      <div class="eggs">🥚 ${t2.eggs} eggs</div>
+    </div>`;
+
+  document.getElementById('winner-btns').innerHTML = `
+    <button class="winner-btn" style="background:${t1.color}" onclick="setWinner(${picks[0]}, ${picks[1]})">${t1.name} Won!</button>
+    <button class="winner-btn" style="background:${t2.color}" onclick="setWinner(${picks[1]}, ${picks[0]})">${t2.name} Won!</button>`;
+
+  showModal('battle-modal');
+}
+
+function setWinner(winnerIdx, loserIdx) {
+  currentBattle.winner = winnerIdx;
+  currentBattle.loser = loserIdx;
+  hideModal('battle-modal');
+  showQuestion();
+}
+
+// ===== QUESTION =====
+function showQuestion() {
+  const q = getNextQuestion();
+  currentBattle.question = q;
+
+  const winner = teams[currentBattle.winner];
+  const loser = teams[currentBattle.loser];
+
+  document.getElementById('q-team-row').innerHTML = `
+    <div class="q-role">
+      <div class="q-role-label">📣 Reads Question</div>
+      <div class="q-role-team" style="background:${winner.color}">${winner.name}</div>
+    </div>
+    <div class="q-role">
+      <div class="q-role-label">✏️ Answers</div>
+      <div class="q-role-team" style="background:${loser.color}">${loser.name}</div>
+    </div>`;
+
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('a-text').innerHTML = q.a.replace('________', '<span class="blank">________</span>');
+  document.getElementById('word-chips').innerHTML = q.bank.map(w => `<span class="word-chip">${w}</span>`).join('');
+
+  showModal('question-modal');
+}
+
+function judgeAnswer(correct) {
+  hideModal('question-modal');
+  if (correct) {
+    showWheelModal();
+  } else {
+    // Wrong — nothing happens, back to game
+    document.getElementById('panel-hint').textContent = 'No steal this round. Pick next battle!';
+  }
+}
+
+// ===== WHEEL =====
+function showWheelModal() {
+  const winner = teams[currentBattle.winner];
+  const loser = teams[currentBattle.loser];
+  document.getElementById('wheel-title').textContent = `🎰 ${winner.name} spins to steal from ${loser.name}!`;
+  document.getElementById('spin-result').textContent = '';
+  document.getElementById('spin-btn').disabled = false;
+  spinResult = null;
+  wheelAngle = 0;
+  drawWheel(wheelAngle);
+  showModal('wheel-modal');
+}
+
+const WHEEL_COLORS = ['#E74C3C','#F39C12','#27AE60'];
+const WHEEL_LABELS = ['1','2','3'];
+const SEGMENT = (Math.PI * 2) / 3;
+
+function drawWheel(angle) {
+  const canvas = document.getElementById('spin-canvas');
+  const ctx = canvas.getContext('2d');
+  const cx = 110, cy = 110, r = 105;
+  ctx.clearRect(0, 0, 220, 220);
+
+  for (let i = 0; i < 3; i++) {
+    const start = angle + i * SEGMENT;
+    const end = start + SEGMENT;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = WHEEL_COLORS[i];
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + SEGMENT / 2);
+    ctx.translate(r * 0.62, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.font = 'bold 36px Fredoka One, cursive';
+    ctx.fillStyle = 'white';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,0,0,0.3)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(WHEEL_LABELS[i], 0, 0);
+    ctx.restore();
+  }
+
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+  ctx.fillStyle = 'white';
+  ctx.fill();
+  ctx.strokeStyle = '#ddd';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function spinWheel() {
+  if (wheelSpinning) return;
+  wheelSpinning = true;
+  document.getElementById('spin-btn').disabled = true;
+  document.getElementById('spin-result').textContent = '';
+
+  // Pick result 1, 2 or 3
+  const resultIndex = Math.floor(Math.random() * 3);
+  spinResult = resultIndex + 1;
+
+  // Target angle: pointer is at top (−π/2), so we want resultIndex's segment center at top
+  const targetSegCenter = resultIndex * SEGMENT + SEGMENT / 2;
+  const extraSpins = (Math.PI * 2) * (6 + Math.floor(Math.random() * 4));
+  const targetAngle = -Math.PI / 2 - targetSegCenter + extraSpins;
+
+  const startAngle = wheelAngle;
+  const duration = 3500 + Math.random() * 1000;
+  const startTime = performance.now();
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    wheelAngle = startAngle + (targetAngle - startAngle) * easeOut(t);
+    drawWheel(wheelAngle);
+    if (t < 1) {
+      wheelRAF = requestAnimationFrame(animate);
+    } else {
+      wheelSpinning = false;
+      const resultEl = document.getElementById('spin-result');
+      resultEl.textContent = `🥚 Steal ${spinResult} egg${spinResult > 1 ? 's' : ''}!`;
+      setTimeout(() => {
+        hideModal('wheel-modal');
+        stealEggs(spinResult);
+      }, 1800);
+    }
+  }
+
+  wheelRAF = requestAnimationFrame(animate);
+}
+
+// ===== STEAL EGGS =====
+function stealEggs(count) {
+  const loser = currentBattle.loser;
+  const winner = currentBattle.winner;
+  const actualSteal = Math.min(count, teams[loser].eggs);
+
+  // Animate egg removal
+  let removed = 0;
+  function removeNext() {
+    if (removed >= actualSteal) {
+      teams[loser].eggs -= actualSteal;
+      teams[winner].eggs += actualSteal;
+      renderEggs(loser);
+      renderEggs(winner);
+      flashSteal();
+      document.getElementById('panel-hint').textContent = `${teams[winner].name} stole ${actualSteal} egg${actualSteal !== 1 ? 's' : ''} from ${teams[loser].name}!`;
+      return;
+    }
+    const container = document.getElementById(`eggs-${loser}`);
+    const eggs = container.querySelectorAll('.egg:not(.stolen)');
+    if (eggs.length > 0) {
+      eggs[eggs.length - 1].classList.add('stolen');
+    }
+    removed++;
+    setTimeout(removeNext, 250);
+  }
+  removeNext();
+}
+
+function flashSteal() {
+  const el = document.getElementById('steal-flash');
+  el.classList.add('active');
+  setTimeout(() => el.classList.remove('active'), 500);
+}
+
+// ===== END GAME =====
+function endGame() {
+  clearInterval(timerInterval);
+  const sorted = [...teams].sort((a, b) => b.eggs - a.eggs);
+  const maxEggs = sorted[0].eggs;
+
+  document.getElementById('end-title').innerHTML = `🏆 Game Over! ${sorted[0].name} Wins!`;
+  document.getElementById('final-scores').innerHTML = sorted.map((t, i) => `
+    <div class="score-row ${t.eggs === maxEggs && i === 0 ? 'winner' : ''}">
+      ${t.eggs === maxEggs && i === 0 ? '<div class="trophy">🏆</div>' : `<div style="width:28px;text-align:center;font-size:1.1rem;font-weight:800;color:#888">#${i+1}</div>`}
+      <div class="score-dot" style="background:${t.color}"></div>
+      <div class="score-name" style="color:${t.color}">${t.name}</div>
+      <div class="score-eggs">🥚 ${t.eggs} eggs</div>
+    </div>`).join('');
+
+  showModal('end-modal');
+}
+
+function playAgain() {
+  hideModal('end-modal');
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  if (timerInterval) clearInterval(timerInterval);
+}
+
+// ===== MODAL HELPERS =====
+function showModal(id) {
+  document.getElementById(id).classList.add('active');
+}
+function hideModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+// ===== DECORATIVE TREES =====
+function addTrees() {
+  const screen = document.getElementById('game-screen');
+  const treeDefs = [
+    { left:'8%', bottom:'0', scale:1.2 },
+    { left:'20%', bottom:'0', scale:0.9 },
+    { right:'8%', bottom:'0', scale:1.1 },
+    { right:'22%', bottom:'0', scale:1.0 },
+    { left:'43%', bottom:'0', scale:0.8 },
+  ];
+  treeDefs.forEach(t => {
+    const tree = document.createElement('div');
+    tree.style.cssText = `position:absolute;bottom:${t.bottom};${t.left ? 'left:'+t.left : 'right:'+t.right};z-index:2;pointer-events:none;transform:scale(${t.scale});transform-origin:bottom center;`;
+    tree.innerHTML = `<svg width="80" height="140" viewBox="0 0 80 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="34" y="90" width="12" height="50" rx="4" fill="#6B3E1E"/>
+      <polygon points="40,5 70,65 10,65" fill="#2D5016"/>
+      <polygon points="40,25 66,75 14,75" fill="#3A7D1E"/>
+      <polygon points="40,45 62,88 18,88" fill="#5A9E34"/>
+    </svg>`;
+    screen.appendChild(tree);
+  });
+}
+
+// Add floating leaves
+function addLeaves() {
+  const leafEmojis = ['🍃','🍀','🌿'];
+  setInterval(() => {
+    if (document.getElementById('game-screen').style.display === 'none') return;
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf';
+    leaf.textContent = leafEmojis[Math.floor(Math.random()*leafEmojis.length)];
+    leaf.style.left = Math.random() * 100 + 'vw';
+    leaf.style.animationDuration = (8 + Math.random() * 8) + 's';
+    leaf.style.top = '-30px';
+    document.getElementById('game-screen').appendChild(leaf);
+    setTimeout(() => leaf.remove(), 16000);
+  }, 3000);
+}
+
+addLeaves();
+document.addEventListener('DOMContentLoaded', () => {
+  addTrees();
+});
+setTimeout(addTrees, 100);
+</script>
+</body>
+</html>
